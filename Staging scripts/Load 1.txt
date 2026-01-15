@@ -1,0 +1,33 @@
+IF NOT EXISTS (SELECT * FROM sys.external_file_formats WHERE name = 'SynapseDelimitedTextFormat') 
+	CREATE EXTERNAL FILE FORMAT [SynapseDelimitedTextFormat] 
+	WITH ( FORMAT_TYPE = DELIMITEDTEXT ,
+	       FORMAT_OPTIONS (
+			 FIELD_TERMINATOR = ',',
+			 USE_TYPE_DEFAULT = FALSE
+			))
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.external_data_sources WHERE name = 'rushilproject1_rushilproject1_dfs_core_windows_net') 
+	CREATE EXTERNAL DATA SOURCE [rushilproject1_rushilproject1_dfs_core_windows_net] 
+	WITH (
+		LOCATION = 'abfss://rushilproject1@rushilproject1.dfs.core.windows.net', 
+		TYPE = HADOOP 
+	)
+GO
+
+CREATE EXTERNAL TABLE dbo.stage_payment (
+	[payment_id] nvarchar(4000),
+	[date] nvarchar(4000),
+	[amount] nvarchar(4000),
+	[account_number] nvarchar(4000)
+	)
+	WITH (
+	LOCATION = 'Source/public.payment.csv',
+	DATA_SOURCE = [rushilproject1_rushilproject1_dfs_core_windows_net],
+	FILE_FORMAT = [SynapseDelimitedTextFormat]
+	)
+GO
+
+
+SELECT TOP 100 * FROM dbo.stage_payment
+GO
